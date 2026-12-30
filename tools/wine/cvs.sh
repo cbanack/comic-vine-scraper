@@ -17,16 +17,19 @@ set -euo pipefail
 SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 REPO_DIR=$(realpath -e -- "$SCRIPT_DIR/../..")
 
-# load helper functions from our winescripts
-source "$REPO_DIR/tools/wine/scripts/initwine.sh"
-source "$REPO_DIR/tools/wine/scripts/targets.sh"
-
-# import locations for the build scripts and helper functions
-src="$REPO_DIR/src"
-build="$REPO_DIR/build"
-
 # where our simulated windows 'instance' lives.
-WINEPREFIX="$REPO_DIR/tools/wine/wineprefix"
+export WINEPREFIX="$REPO_DIR/tools/wine/wineprefix"
+
+# don't write cach or config files to our home folder
+export XDG_CACHE_HOME="$REPO_DIR/tools/wine/xdg/cache"
+export XDG_CONFIG_HOME="$REPO_DIR/tools/wine/xdg/config"
+
+# don't add wine .desktop associations in ~/.local/shared/applications
+export WINEDLLOVERRIDES="winemenubuilder.exe=d"
+
+# locations of key directories for the build process
+export SRC_DIR="$REPO_DIR/src"
+export BUILD_DIR="$REPO_DIR/build"
 
 # iron python executable.  if not present, install it here
 # only change this if you installed it elsewhere.
@@ -36,21 +39,25 @@ IPY="$REPO_DIR/tools/wine/IronPython/net45/ipy.exe"
 # looking way too small on high resolution monitors.
 WIN_DPI=300
 
+
+# 1. now load helper functions from our winescripts
+source "$REPO_DIR/tools/wine/scripts/initwine.sh"
+source "$REPO_DIR/tools/wine/scripts/targets.sh"
+
+# 2. check args from user
 usage() {
     printf '\nUsage: %s {run|tests|dist|clean}\n\n' "${0##*/}" >&2
     exit 2
 }
-
-# check args from user
 [[ $# -eq 1 ]] || usage
 
-# check that user has wine installed if needed
+# 3. check that user has wine installed if needed
 if [[ "$1" == run || "$1" == tests ]] && ! command -v wine >/dev/null 2>&1; then
     printf '\nError: this requires wine, which doesn''t seem to be installed.\n\n' "$1" >&2
     exit 127
 fi
 
-# run the users chosen target
+# 4. run the user's chosen target
 case "$1" in
     run)   run ;;
     tests) test ;;
