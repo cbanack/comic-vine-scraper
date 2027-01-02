@@ -137,10 +137,11 @@ def query_series_refs( search_terms_s, ignored_search_terms_sl = list(),
    
    # strip 'ignored' search terms (if any) out of the search terms string
    ig_terms = ignored_search_terms_sl
-   if ig_terms: 
-      ig_terms = '|'.join([x.strip() for x in ig_terms if x and x.isalnum()])
-   if ig_terms: 
-      search_terms_s=re.sub(r'(?i)\b(' +ig_terms+ r')\b', '', search_terms_s)
+   if ig_terms:
+      ig_terms = '|'.join([re.escape(x.strip()) for x in ig_terms if x and x.strip()])
+   if ig_terms:
+      search_terms_s = re.sub(r'(?i)(?<!\w)(' + ig_terms + r')(?!\w)', '', search_terms_s)
+      search_terms_s = re.sub(r'\s+', ' ', search_terms_s).strip()
    
    
    # use caching here for when this method gets called repeatedly with the same

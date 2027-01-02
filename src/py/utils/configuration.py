@@ -185,7 +185,7 @@ class Configuration(object):
          match = re.match(pattern_s.format("IGNORE_SEARCHTERM"), line_s) 
          if match:
             term = match.group(1).lower().strip()
-            if term and term.isalnum(): # only alphanumeric terms allowed!
+            if term:
                self.__ignored_searchterms_sl.add(term)
             
          # 2c. parse the "IGNORE_BEFORE_YEAR=XXXX" line
